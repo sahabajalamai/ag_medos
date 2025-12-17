@@ -1,0 +1,61 @@
+{
+  "extends": [
+    "next/core-web-vitals",
+    "plugin:@typescript-eslint/recommended",
+    "plugin:boundaries/recommended",
+    "prettier"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "plugins": ["@typescript-eslint", "boundaries"],
+  "settings": {
+    "boundaries/elements": [
+      {
+        "type": "features",
+        "pattern": "src/features/*"
+      },
+      {
+        "type": "shared",
+        "pattern": "src/shared/*"
+      },
+      {
+        "type": "core",
+        "pattern": "src/core/*"
+      }
+    ]
+  },
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@/core/di/container",
+            "importNames": ["inject"],
+            "message": "Do not use inject() directly in React components. Use useDI() hook from @/core/di/DIContext instead. Direct inject() calls bypass React lifecycle and can cause hydration issues."
+          }
+        ]
+      }
+    ],
+    "boundaries/element-types": [
+      "error",
+      {
+        "default": "disallow",
+        "rules": [
+          {
+            "from": "features",
+            "allow": ["shared", "core"]
+          },
+          {
+            "from": "shared",
+            "allow": ["core"]
+          },
+          {
+            "from": "core",
+            "allow": ["core", "shared"]
+          }
+        ]
+      }
+    ]
+  }
+}

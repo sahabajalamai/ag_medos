@@ -1,0 +1,219 @@
+[
+  {
+    "filePath": "D:\\ag_MedOS\\src\\core\\api\\client.ts",
+    "messages": [
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 2,
+        "column": 31,
+        "nodeType": "Literal",
+        "endLine": 2,
+        "endColumn": 62
+      },
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 3,
+        "column": 30,
+        "nodeType": "Literal",
+        "endLine": 3,
+        "endColumn": 60
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 2,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import { injectable } from 'tsyringe';\r\nimport { LoggerService } from '@/core/logging/logger.service';\r\nimport { AuditService } from '@/core/logging/audit.service';\r\n\r\nexport interface ApiResponse<T> {\r\n    data: T;\r\n    status: number;\r\n    headers: Headers;\r\n}\r\n\r\nexport interface ApiError {\r\n    message: string;\r\n    code: string;\r\n    status: number;\r\n    correlationId: string;\r\n}\r\n\r\n@injectable()\r\nexport class ApiClient {\r\n    private baseUrl: string;\r\n    private correlationIdCounter = 0;\r\n\r\n    constructor(\r\n        private logger: LoggerService,\r\n        private audit: AuditService\r\n    ) {\r\n        this.baseUrl = process.env['NEXT_PUBLIC_API_URL'] || '';\r\n    }\r\n\r\n    private generateCorrelationId(): string {\r\n        return `${Date.now()}-${++this.correlationIdCounter}`;\r\n    }\r\n\r\n    private async request<T>(\r\n        endpoint: string,\r\n        options: RequestInit = {}\r\n    ): Promise<ApiResponse<T>> {\r\n        const correlationId = this.generateCorrelationId();\r\n        const url = `${this.baseUrl}${endpoint}`;\r\n\r\n        // Add default headers\r\n        const headers = new Headers(options.headers);\r\n        headers.set('Content-Type', 'application/json');\r\n        headers.set('X-Correlation-ID', correlationId);\r\n\r\n        // Log request (no PHI in logs!)\r\n        this.logger.info('API Request', {\r\n            method: options.method || 'GET',\r\n            endpoint,\r\n            correlationId,\r\n        });\r\n\r\n        try {\r\n            const response = await fetch(url, {\r\n                ...options,\r\n                headers,\r\n            });\r\n\r\n            const data = await response.json();\r\n\r\n            // Audit trail\r\n            this.audit.logApiCall({\r\n                endpoint,\r\n                method: options.method || 'GET',\r\n                status: response.status,\r\n                correlationId,\r\n                timestamp: new Date().toISOString(),\r\n            });\r\n\r\n            if (!response.ok) {\r\n                throw new Error(JSON.stringify({\r\n                    message: data.message || 'Request failed',\r\n                    code: data.code || 'UNKNOWN_ERROR',\r\n                    status: response.status,\r\n                    correlationId\r\n                }));\r\n            }\r\n\r\n            return {\r\n                data,\r\n                status: response.status,\r\n                headers: response.headers,\r\n            };\r\n        } catch (error) {\r\n            this.logger.error('API Request Failed', {\r\n                endpoint,\r\n                correlationId,\r\n                error: error instanceof Error ? error.message : 'Unknown error',\r\n            });\r\n            throw error;\r\n        }\r\n    }\r\n\r\n    async get<T>(endpoint: string): Promise<ApiResponse<T>> {\r\n        return this.request<T>(endpoint, { method: 'GET' });\r\n    }\r\n\r\n    async post<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {\r\n        return this.request<T>(endpoint, {\r\n            method: 'POST',\r\n            body: JSON.stringify(body),\r\n        });\r\n    }\r\n\r\n    async put<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {\r\n        return this.request<T>(endpoint, {\r\n            method: 'PUT',\r\n            body: JSON.stringify(body),\r\n        });\r\n    }\r\n\r\n    async delete<T>(endpoint: string): Promise<ApiResponse<T>> {\r\n        return this.request<T>(endpoint, { method: 'DELETE' });\r\n    }\r\n}\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "D:\\ag_MedOS\\src\\core\\di\\container.ts",
+    "messages": [
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 4,
+        "column": 31,
+        "nodeType": "Literal",
+        "endLine": 4,
+        "endColumn": 62
+      },
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 5,
+        "column": 30,
+        "nodeType": "Literal",
+        "endLine": 5,
+        "endColumn": 60
+      },
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 6,
+        "column": 27,
+        "nodeType": "Literal",
+        "endLine": 6,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "boundaries/element-types",
+        "severity": 2,
+        "message": "No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core'",
+        "line": 7,
+        "column": 29,
+        "nodeType": "Literal",
+        "endLine": 7,
+        "endColumn": 55
+      },
+      {
+        "ruleId": "@typescript-eslint/no-explicit-any",
+        "severity": 2,
+        "message": "Unexpected any. Specify a different type.",
+        "line": 21,
+        "column": 34,
+        "nodeType": "TSAnyKeyword",
+        "messageId": "unexpectedAny",
+        "endLine": 21,
+        "endColumn": 37,
+        "suggestions": [
+          {
+            "messageId": "suggestUnknown",
+            "fix": { "range": [874, 877], "text": "unknown" },
+            "desc": "Use `unknown` instead, this will force you to explicitly, and safely assert the type is correct."
+          },
+          {
+            "messageId": "suggestNever",
+            "fix": { "range": [874, 877], "text": "never" },
+            "desc": "Use `never` instead, this is useful when instantiating generic type parameters that you don't need to know the type of."
+          }
+        ]
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 5,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import 'reflect-metadata';\r\nimport { container } from 'tsyringe';\r\n// import { AuthService } from '@/core/auth/auth.service';\r\nimport { LoggerService } from '@/core/logging/logger.service';\r\nimport { AuditService } from '@/core/logging/audit.service';\r\nimport { ApiClient } from '@/core/api/client';\r\nimport { RBACService } from '@/core/auth/rbac.service';\r\n\r\n// Register all services\r\nexport function setupDI(): void {\r\n    container.registerSingleton(LoggerService);\r\n    container.registerSingleton(AuditService);\r\n    // AuthService needs to be created or we might get circular dependency if we import before creation?\r\n    // Ideally, services are classes.\r\n    // container.registerSingleton(AuthService);\r\n    container.registerSingleton(ApiClient);\r\n    container.registerSingleton(RBACService);\r\n}\r\n\r\n// Helper to resolve services\r\nexport function inject<T>(token: any): T {\r\n    return container.resolve<T>(token);\r\n}\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "D:\\ag_MedOS\\src\\core\\logging\\audit.service.ts",
+    "messages": [
+      {
+        "ruleId": "@typescript-eslint/no-unused-vars",
+        "severity": 2,
+        "message": "'_event' is defined but never used.",
+        "line": 66,
+        "column": 38,
+        "nodeType": null,
+        "messageId": "unusedVar",
+        "endLine": 66,
+        "endColumn": 44
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import { injectable } from 'tsyringe';\r\n\r\nexport interface AuditEvent {\r\n    eventType: string;\r\n    userId?: string;\r\n    action: string;\r\n    resourceType: string;\r\n    resourceId?: string;\r\n    beforeState?: Record<string, unknown>;\r\n    afterState?: Record<string, unknown>;\r\n    ipAddress?: string;\r\n    userAgent?: string;\r\n    timestamp: string;\r\n    correlationId: string;\r\n}\r\n\r\n@injectable()\r\nexport class AuditService {\r\n    private events: AuditEvent[] = []; // In production: send to immutable storage\r\n\r\n    async logEvent(event: Omit<AuditEvent, 'timestamp'>): Promise<void> {\r\n        const auditEvent: AuditEvent = {\r\n            ...event,\r\n            timestamp: new Date().toISOString(),\r\n        };\r\n\r\n        // Store in immutable audit log (blockchain, WORM storage, etc.)\r\n        this.events.push(auditEvent);\r\n\r\n        // In production: send to audit storage service\r\n        if (process.env.NODE_ENV === 'production') {\r\n            await this.sendToAuditStorage(auditEvent);\r\n        }\r\n    }\r\n\r\n    async logApiCall(data: {\r\n        endpoint: string;\r\n        method: string;\r\n        status: number;\r\n        correlationId: string;\r\n        timestamp: string;\r\n    }): Promise<void> {\r\n        await this.logEvent({\r\n            eventType: 'API_CALL',\r\n            action: `${data.method} ${data.endpoint}`,\r\n            resourceType: 'API',\r\n            correlationId: data.correlationId,\r\n        });\r\n    }\r\n\r\n    async logUserAction(data: {\r\n        userId: string;\r\n        action: string;\r\n        resourceType: string;\r\n        resourceId?: string;\r\n        beforeState?: Record<string, unknown>;\r\n        afterState?: Record<string, unknown>;\r\n        correlationId: string;\r\n    }): Promise<void> {\r\n        await this.logEvent({\r\n            eventType: 'USER_ACTION',\r\n            ...data,\r\n        });\r\n    }\r\n\r\n    private async sendToAuditStorage(_event: AuditEvent): Promise<void> {\r\n        // Implement immutable audit storage\r\n        // Options: AWS S3 with object lock, blockchain, dedicated audit service\r\n    }\r\n}\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "D:\\ag_MedOS\\src\\core\\logging\\logger.service.ts",
+    "messages": [
+      {
+        "ruleId": "@typescript-eslint/no-unused-vars",
+        "severity": 2,
+        "message": "'_entry' is defined but never used.",
+        "line": 71,
+        "column": 34,
+        "nodeType": null,
+        "messageId": "unusedVar",
+        "endLine": 71,
+        "endColumn": 40
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import { injectable } from 'tsyringe';\r\n\r\nexport type LogLevel = 'debug' | 'info' | 'warn' | 'error';\r\n\r\nexport interface LogEntry {\r\n    level: LogLevel;\r\n    message: string;\r\n    context?: Record<string, unknown>;\r\n    timestamp: string;\r\n    correlationId?: string;\r\n}\r\n\r\n@injectable()\r\nexport class LoggerService {\r\n    private sanitize(data: unknown): unknown {\r\n        // Remove PHI before logging\r\n        const phi_patterns = [\r\n            /ssn|social.*security/i,\r\n            /date.*birth|dob/i,\r\n            /medical.*record|mrn/i,\r\n            /phone|email/i,\r\n        ];\r\n\r\n        if (typeof data === 'string') {\r\n            // Check if string contains PHI patterns\r\n            for (const pattern of phi_patterns) {\r\n                if (pattern.test(data)) {\r\n                    return '[REDACTED-PHI]';\r\n                }\r\n            }\r\n            return data;\r\n        }\r\n\r\n        if (typeof data === 'object' && data !== null) {\r\n            const sanitized: Record<string, unknown> = {};\r\n            for (const [key, value] of Object.entries(data)) {\r\n                // Check if key suggests PHI\r\n                const containsPHI = phi_patterns.some((pattern) =>\r\n                    pattern.test(key)\r\n                );\r\n                sanitized[key] = containsPHI\r\n                    ? '[REDACTED-PHI]'\r\n                    : this.sanitize(value);\r\n            }\r\n            return sanitized;\r\n        }\r\n\r\n        return data;\r\n    }\r\n\r\n    private log(level: LogLevel, message: string, context?: Record<string, unknown>): void {\r\n        const entry: LogEntry = {\r\n            level,\r\n            message,\r\n            timestamp: new Date().toISOString(),\r\n        };\r\n\r\n        if (context) {\r\n            entry.context = this.sanitize(context) as Record<string, unknown>;\r\n        }\r\n\r\n        // In production, send to logging service (Sentry, DataDog, etc.)\r\n        if (process.env.NODE_ENV === 'production') {\r\n            // Send to external logging service\r\n            this.sendToLoggingService(entry);\r\n        } else {\r\n            console[level](message, entry.context);\r\n        }\r\n    }\r\n\r\n    private sendToLoggingService(_entry: LogEntry): void {\r\n        // Implement external logging (Sentry, etc.)\r\n    }\r\n\r\n    debug(message: string, context?: Record<string, unknown>): void {\r\n        this.log('debug', message, context);\r\n    }\r\n\r\n    info(message: string, context?: Record<string, unknown>): void {\r\n        this.log('info', message, context);\r\n    }\r\n\r\n    warn(message: string, context?: Record<string, unknown>): void {\r\n        this.log('warn', message, context);\r\n    }\r\n\r\n    error(message: string, context?: Record<string, unknown>): void {\r\n        this.log('error', message, context);\r\n    }\r\n}\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "D:\\ag_MedOS\\src\\shared\\components\\ProtectedRoute.tsx",
+    "messages": [
+      {
+        "ruleId": "@typescript-eslint/no-explicit-any",
+        "severity": 2,
+        "message": "Unexpected any. Specify a different type.",
+        "line": 32,
+        "column": 43,
+        "nodeType": "TSAnyKeyword",
+        "messageId": "unexpectedAny",
+        "endLine": 32,
+        "endColumn": 46,
+        "suggestions": [
+          {
+            "messageId": "suggestUnknown",
+            "fix": { "range": [990, 993], "text": "unknown" },
+            "desc": "Use `unknown` instead, this will force you to explicitly, and safely assert the type is correct."
+          },
+          {
+            "messageId": "suggestNever",
+            "fix": { "range": [990, 993], "text": "never" },
+            "desc": "Use `never` instead, this is useful when instantiating generic type parameters that you don't need to know the type of."
+          }
+        ]
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "'use client';\r\n\r\nimport { useEffect } from 'react';\r\nimport { useSession } from 'next-auth/react';\r\nimport { useRouter } from 'next/navigation';\r\nimport { RBACService, UserRole, Permission } from '@/core/auth/rbac.service';\r\nimport { inject } from '@/core/di/container';\r\n\r\ninterface ProtectedRouteProps {\r\n    children: React.ReactNode;\r\n    requiredPermission: Permission;\r\n}\r\n\r\nexport const ProtectedRoute = ({\r\n    children,\r\n    requiredPermission,\r\n}: ProtectedRouteProps): JSX.Element | null => {\r\n    const { data: session, status } = useSession();\r\n    const router = useRouter();\r\n    const rbacService = inject<RBACService>(RBACService);\r\n    // Ideally use a React Context for DI or instantiated service\r\n\r\n    useEffect(() => {\r\n        if (status === 'loading') return;\r\n\r\n        if (!session) {\r\n            router.push('/api/auth/signin');\r\n            return;\r\n        }\r\n\r\n        // Mock role (in production, get from session)\r\n        const userRole = (session.user as any)?.role || UserRole.DOCTOR;\r\n\r\n        if (!rbacService.hasPermission(userRole, requiredPermission)) {\r\n            router.push('/unauthorized');\r\n        }\r\n    }, [session, status, requiredPermission, router, rbacService]);\r\n\r\n    if (status === 'loading' || !session) {\r\n        return <div>Loading...</div>; // Replace with proper loading spinner\r\n    }\r\n\r\n    return <>{children}</>;\r\n};\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "D:\\ag_MedOS\\src\\types\\next-auth.d.ts",
+    "messages": [
+      {
+        "ruleId": "@typescript-eslint/no-unused-vars",
+        "severity": 2,
+        "message": "'NextAuth' is defined but never used.",
+        "line": 1,
+        "column": 8,
+        "nodeType": null,
+        "messageId": "unusedVar",
+        "endLine": 1,
+        "endColumn": 16
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import NextAuth, { DefaultSession } from 'next-auth';\r\n// import { JWT } from 'next-auth/jwt';\r\n\r\ndeclare module 'next-auth' {\r\n    interface Session {\r\n        accessToken?: string;\r\n        user: {\r\n            role?: string;\r\n        } & DefaultSession['user'];\r\n    }\r\n}\r\n\r\ndeclare module 'next-auth/jwt' {\r\n    interface JWT {\r\n        accessToken?: string;\r\n    }\r\n}\r\n",
+    "usedDeprecatedRules": []
+  }
+]

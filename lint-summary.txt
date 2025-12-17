@@ -1,0 +1,23 @@
+
+File: D:\ag_MedOS\src\core\api\client.ts
+  2:31 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+  3:30 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+
+File: D:\ag_MedOS\src\core\di\container.ts
+  4:31 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+  5:30 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+  6:27 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+  7:29 [ERROR] No rule allowing this dependency was found. File is of type 'core'. Dependency is of type 'core' (boundaries/element-types)
+  21:34 [ERROR] Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)
+
+File: D:\ag_MedOS\src\core\logging\audit.service.ts
+  66:38 [ERROR] '_event' is defined but never used. (@typescript-eslint/no-unused-vars)
+
+File: D:\ag_MedOS\src\core\logging\logger.service.ts
+  71:34 [ERROR] '_entry' is defined but never used. (@typescript-eslint/no-unused-vars)
+
+File: D:\ag_MedOS\src\shared\components\ProtectedRoute.tsx
+  32:43 [ERROR] Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)
+
+File: D:\ag_MedOS\src\types\next-auth.d.ts
+  1:8 [ERROR] 'NextAuth' is defined but never used. (@typescript-eslint/no-unused-vars)

@@ -1,0 +1,14 @@
+node_modules
+.next
+coverage
+dist
+build
+*.js
+!src/**/*.js
+!src/**/*.ts
+!src/**/*.tsx
+scripts
+next.config.mjs
+postcss.config.mjs
+.eslintrc.js
+.lintstagedrc.js

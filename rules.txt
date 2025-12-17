@@ -1,0 +1,2470 @@
+Healthcare-Grade Frontend Architecture (Angular-Level Discipline + React Flexibility)
+Purpose: Transform React's chaos into Angular-level discipline for regulated healthcare AI products.
+Enforcement Level: ❌ = Build Failure | ⚠️ = PR Blocked | 📋 = Manual Audit | 🔄 = Automated Check
+
+Phase 0: Project Setup & Governance
+0.1 Repository InitializationOrchestrated comprehensive Next.js checklist with disciplined architecture standards.I need to provide specific, actionable setup steps with exact commands and configurations.
+ Initialize Next.js with TypeScript (strict)
+
+bashnpx create-next-app@latest healthcare-app \
+  --typescript \
+  --tailwind \
+  --app \
+  --src-dir \
+  --import-alias "@/*"
+
+ Set up monorepo structure (if multi-app)
+
+bash# Using Nx or Turborepo
+npx create-nx-workspace@latest healthcare-workspace
+# OR
+npx create-turbo@latest
+
+ Initialize Git with proper .gitignore
+
+bashgit init
+# Add to .gitignore:
+.env*.local
+.next/
+node_modules/
+*.log
+.DS_Store
+coverage/
+.vscode/
+.idea/
+
+ Create README.md with:
+
+Architecture overview
+Setup instructions
+Compliance statement
+Contact for security issues
+
+
+
+
+0.2 TypeScript Configuration (❌ Build Failure)
+File: tsconfig.json
+json{
+  "compilerOptions": {
+    // Maximum Strictness
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    
+    // Additional Safety
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    
+    // Module Resolution
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    
+    // Path Mapping
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/features/*": ["./src/features/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/core/*": ["./src/core/*"]
+    },
+    
+    // Next.js Specific
+    "jsx": "preserve",
+    "allowJs": false, // ❌ NO JavaScript allowed
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "incremental": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+Checklist:
+
+ ❌ strict: true enabled
+ ❌ noUncheckedIndexedAccess: true enabled
+ ❌ allowJs: false (no JS files allowed)
+ ❌ noImplicitAny: true enforced
+ ❌ Build fails on any TypeScript error
+
+
+0.3 Package.json Configuration
+File: package.json
+json{
+  "name": "healthcare-app",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run type-check && npm run lint && next build",
+    "start": "next start",
+    "type-check": "tsc --noEmit",
+    "lint": "next lint --max-warnings 0",
+    "lint:fix": "next lint --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage --coverage.threshold.lines=80",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:architecture": "node scripts/test-architecture.js",
+    "prepare": "husky install",
+    "audit:security": "npm audit --audit-level=moderate",
+    "audit:licenses": "license-checker --onlyAllow 'MIT;Apache-2.0;BSD-3-Clause;ISC'",
+    "validate": "npm run type-check && npm run lint && npm run format:check && npm run test:coverage"
+  },
+  "dependencies": {
+    "next": "^14.2.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  }
+}
+```
+
+**Checklist:**
+- [ ] ❌ `npm run build` includes type-check + lint
+- [ ] ❌ `--max-warnings 0` in lint script
+- [ ] 🔄 `prepare` script for git hooks
+- [ ] 📋 Security audit script defined
+- [ ] 📋 License checker script defined
+
+---
+
+### 0.4 Project Structure (❌ Enforced)
+```
+healthcare-app/
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml
+│   │   ├── security-scan.yml
+│   │   └── compliance-check.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── .husky/
+│   ├── pre-commit
+│   └── pre-push
+├── docs/
+│   ├── architecture/
+│   │   ├── README.md
+│   │   ├── data-flow.md
+│   │   └── security-model.md
+│   ├── adr/  (Architecture Decision Records)
+│   │   ├── 0001-use-nextjs.md
+│   │   ├── 0002-use-xstate.md
+│   │   └── template.md
+│   ├── compliance/
+│   │   ├── hipaa-mapping.md
+│   │   ├── gdpr-compliance.md
+│   │   └── audit-checklist.md
+│   └── onboarding/
+│       ├── developer-guide.md
+│       └── constitution.md
+├── scripts/
+│   ├── test-architecture.js
+│   ├── validate-imports.js
+│   └── check-phi-boundaries.js
+├── src/
+│   ├── app/  (Next.js App Router)
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   └── layout.tsx
+│   │   ├── (dashboard)/
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── api/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── error.tsx
+│   ├── features/  (Feature modules - Angular-style)
+│   │   ├── auth/
+│   │   │   ├── components/
+│   │   │   ├── services/
+│   │   │   ├── hooks/
+│   │   │   ├── types/
+│   │   │   ├── api/
+│   │   │   ├── __tests__/
+│   │   │   └── index.ts
+│   │   ├── patients/
+│   │   ├── clinical-notes/
+│   │   ├── ai-coding/
+│   │   └── audit/
+│   ├── shared/  (Shared utilities)
+│   │   ├── components/
+│   │   │   ├── ui/  (shadcn/ui components)
+│   │   │   ├── layouts/
+│   │   │   └── forms/
+│   │   ├── hooks/
+│   │   ├── utils/
+│   │   ├── constants/
+│   │   └── types/
+│   ├── core/  (Core services - Angular-style)
+│   │   ├── api/
+│   │   │   ├── client.ts
+│   │   │   ├── interceptors.ts
+│   │   │   └── types.ts
+│   │   ├── auth/
+│   │   │   ├── auth.service.ts
+│   │   │   ├── rbac.service.ts
+│   │   │   └── session.service.ts
+│   │   ├── logging/
+│   │   │   ├── logger.service.ts
+│   │   │   ├── audit.service.ts
+│   │   │   └── types.ts
+│   │   ├── security/
+│   │   │   ├── encryption.service.ts
+│   │   │   ├── sanitizer.service.ts
+│   │   │   └── phi-detector.service.ts
+│   │   ├── di/  (Dependency Injection)
+│   │   │   ├── container.ts
+│   │   │   └── tokens.ts
+│   │   └── config/
+│   │       ├── app.config.ts
+│   │       └── feature-flags.ts
+│   ├── middleware.ts  (Next.js middleware)
+│   └── instrumentation.ts  (OpenTelemetry)
+├── tests/
+│   ├── e2e/
+│   ├── integration/
+│   └── fixtures/
+├── .eslintrc.js
+├── .prettierrc
+├── .env.example
+├── .env.local.example
+├── next.config.js
+├── tsconfig.json
+├── vitest.config.ts
+├── playwright.config.ts
+└── package.json
+Checklist:
+
+ ❌ Feature-based folder structure enforced
+ ❌ No cross-feature imports (enforced by ESLint)
+ 📋 ADR folder exists with template
+ 📋 Compliance docs folder exists
+ 📋 Architecture documentation complete
+
+
+Phase 1: Code Quality & Linting (❌ Build Failure)
+1.1 ESLint Configuration
+File: .eslintrc.js
+javascriptmodule.exports = {
+  extends: [
+    'next/core-web-vitals',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:@typescript-eslint/recommended-requiring-type-checking',
+    'plugin:react-hooks/recommended',
+    'plugin:jsx-a11y/recommended',
+    'prettier'
+  ],
+  parser: '@typescript-eslint/parser',
+  parserOptions: {
+    project: './tsconfig.json',
+    tsconfigRootDir: __dirname,
+  },
+  plugins: [
+    '@typescript-eslint',
+    'react-hooks',
+    'jsx-a11y',
+    'import',
+    'boundaries'
+  ],
+  rules: {
+    // TypeScript Rules (❌ ERROR)
+    '@typescript-eslint/no-explicit-any': 'error',
+    '@typescript-eslint/no-unused-vars': 'error',
+    '@typescript-eslint/explicit-function-return-type': ['error', {
+      allowExpressions: true,
+      allowTypedFunctionExpressions: true
+    }],
+    '@typescript-eslint/no-floating-promises': 'error',
+    '@typescript-eslint/no-misused-promises': 'error',
+    '@typescript-eslint/await-thenable': 'error',
+    '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+    
+    // Import Rules (❌ ERROR)
+    'import/order': ['error', {
+      'groups': [
+        'builtin',
+        'external',
+        'internal',
+        'parent',
+        'sibling',
+        'index'
+      ],
+      'pathGroups': [
+        {
+          'pattern': '@/features/**',
+          'group': 'internal',
+          'position': 'after'
+        }
+      ],
+      'alphabetize': {
+        'order': 'asc',
+        'caseInsensitive': true
+      },
+      'newlines-between': 'always'
+    }],
+    'import/no-cycle': 'error',
+    'import/no-self-import': 'error',
+    
+    // Boundaries Rules (❌ ERROR) - Prevent cross-feature imports
+    'boundaries/element-types': ['error', {
+      default: 'disallow',
+      rules: [
+        {
+          from: 'features',
+          allow: ['shared', 'core']
+        },
+        {
+          from: 'shared',
+          allow: ['core']
+        },
+        {
+          from: 'core',
+          allow: []
+        }
+      ]
+    }],
+    
+    // React Rules
+    'react/jsx-no-leaked-render': 'error',
+    'react/jsx-key': 'error',
+    'react-hooks/rules-of-hooks': 'error',
+    'react-hooks/exhaustive-deps': 'error',
+    
+    // Security Rules (❌ ERROR)
+    'no-eval': 'error',
+    'no-implied-eval': 'error',
+    'no-new-func': 'error',
+    'no-script-url': 'error',
+    
+    // Restricted Imports (❌ ERROR)
+    'no-restricted-imports': ['error', {
+      patterns: [
+        {
+          group: ['**/features/*/*'],
+          message: 'Cross-feature imports are forbidden. Use shared or core instead.'
+        },
+        {
+          group: ['lodash'],
+          message: 'Use lodash-es for tree-shaking.'
+        }
+      ],
+      paths: [
+        {
+          name: 'react',
+          importNames: ['default'],
+          message: 'Use named imports from React.'
+        }
+      ]
+    }],
+    
+    // Restricted Syntax (❌ ERROR)
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'TSEnumDeclaration',
+        message: 'Use const objects instead of enums for better type safety.'
+      },
+      {
+        selector: 'CallExpression[callee.name="localStorage"]',
+        message: 'localStorage is forbidden. PHI must never be stored in browser storage.'
+      },
+      {
+        selector: 'CallExpression[callee.name="sessionStorage"]',
+        message: 'sessionStorage is forbidden for PHI. Use server-side sessions.'
+      }
+    ],
+    
+    // Console Rules (⚠️ WARNING in dev, ❌ ERROR in prod)
+    'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
+    
+    // Accessibility (❌ ERROR)
+    'jsx-a11y/alt-text': 'error',
+    'jsx-a11y/aria-props': 'error',
+    'jsx-a11y/aria-role': 'error',
+    'jsx-a11y/role-has-required-aria-props': 'error'
+  },
+  settings: {
+    'import/resolver': {
+      typescript: {
+        alwaysTryTypes: true,
+        project: './tsconfig.json'
+      }
+    },
+    'boundaries/elements': [
+      { type: 'features', pattern: 'src/features/*' },
+      { type: 'shared', pattern: 'src/shared/*' },
+      { type: 'core', pattern: 'src/core/*' }
+    ]
+  }
+};
+Checklist:
+
+ ❌ no-explicit-any set to error
+ ❌ Cross-feature imports blocked
+ ❌ localStorage/sessionStorage usage blocked
+ ❌ Import ordering enforced
+ ❌ Accessibility rules enforced
+ ❌ React hooks rules enforced
+
+Required Packages:
+bashnpm install -D \
+  eslint \
+  @typescript-eslint/parser \
+  @typescript-eslint/eslint-plugin \
+  eslint-plugin-react-hooks \
+  eslint-plugin-jsx-a11y \
+  eslint-plugin-import \
+  eslint-plugin-boundaries \
+  eslint-config-prettier
+
+1.2 Prettier Configuration
+File: .prettierrc
+json{
+  "semi": true,
+  "trailingComma": "es5",
+  "singleQuote": true,
+  "printWidth": 80,
+  "tabWidth": 2,
+  "useTabs": false,
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "bracketSpacing": true,
+  "jsxSingleQuote": false,
+  "plugins": ["prettier-plugin-tailwindcss"]
+}
+```
+
+**File: `.prettierignore`**
+```
+.next/
+node_modules/
+coverage/
+*.md
+package-lock.json
+Checklist:
+
+ 🔄 Prettier runs on pre-commit
+ ❌ Build fails on formatting errors
+ 📋 All files consistently formatted
+
+
+1.3 EditorConfig
+File: .editorconfig
+iniroot = true
+
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.md]
+trim_trailing_whitespace = false
+Checklist:
+
+ 📋 EditorConfig file exists
+ 📋 Team uses consistent editor settings
+
+
+Phase 2: Git Hooks & Pre-commit Validation (🔄 Automated)
+2.1 Husky Setup
+bashnpm install -D husky
+npx husky install
+npx husky add .husky/pre-commit "npm run validate"
+npx husky add .husky/pre-push "npm run test"
+File: .husky/pre-commit
+bash#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Running pre-commit checks..."
+
+# Type check
+npm run type-check || {
+  echo "❌ Type check failed. Fix errors before committing."
+  exit 1
+}
+
+# Lint
+npm run lint || {
+  echo "❌ Linting failed. Fix errors before committing."
+  exit 1
+}
+
+# Format check
+npm run format:check || {
+  echo "❌ Code formatting failed. Run 'npm run format' to fix."
+  exit 1
+}
+
+# Unit tests
+npm run test -- --run || {
+  echo "❌ Tests failed. Fix tests before committing."
+  exit 1
+}
+
+echo "✅ All pre-commit checks passed!"
+File: .husky/pre-push
+bash#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Running pre-push checks..."
+
+# Full test suite
+npm run test:coverage || {
+  echo "❌ Test coverage below threshold. Add more tests."
+  exit 1
+}
+
+# Architecture tests
+npm run test:architecture || {
+  echo "❌ Architecture boundaries violated."
+  exit 1
+}
+
+echo "✅ All pre-push checks passed!"
+Checklist:
+
+ 🔄 Pre-commit hook blocks commits on errors
+ 🔄 Pre-push hook runs full test suite
+ 🔄 Architecture boundaries tested on push
+ 📋 All developers have hooks installed
+
+
+2.2 Lint-Staged Configuration
+File: .lintstagedrc.js
+javascriptmodule.exports = {
+  '*.{ts,tsx}': [
+    'eslint --fix',
+    'prettier --write',
+    'vitest related --run'
+  ],
+  '*.{json,md}': ['prettier --write']
+};
+bashnpm install -D lint-staged
+Checklist:
+
+ 🔄 Lint-staged runs on changed files only
+ 🔄 Auto-fix applied when possible
+ 🔄 Tests run for affected files
+
+
+Phase 3: Core Architecture Setup
+3.1 Dependency Injection Container
+File: src/core/di/container.ts
+typescriptimport 'reflect-metadata';
+import { container } from 'tsyringe';
+import { AuthService } from '@/core/auth/auth.service';
+import { LoggerService } from '@/core/logging/logger.service';
+import { AuditService } from '@/core/logging/audit.service';
+import { ApiClient } from '@/core/api/client';
+
+// Register all services
+export function setupDI(): void {
+  container.registerSingleton(LoggerService);
+  container.registerSingleton(AuditService);
+  container.registerSingleton(AuthService);
+  container.registerSingleton(ApiClient);
+}
+
+// Helper to resolve services
+export function inject<T>(token: any): T {
+  return container.resolve<T>(token);
+}
+File: src/core/di/tokens.ts
+typescript// Injection tokens for better type safety
+export const INJECTION_TOKENS = {
+  AuthService: Symbol('AuthService'),
+  LoggerService: Symbol('LoggerService'),
+  AuditService: Symbol('AuditService'),
+  ApiClient: Symbol('ApiClient'),
+} as const;
+Required Package:
+bashnpm install tsyringe reflect-metadata
+Checklist:
+
+ ❌ All services use DI (no direct imports)
+ ❌ Services registered in container
+ 📋 DI container initialized in app startup
+ ❌ No business logic without DI
+
+
+3.2 API Client Layer
+File: src/core/api/client.ts
+typescriptimport { injectable } from 'tsyringe';
+import { LoggerService } from '@/core/logging/logger.service';
+import { AuditService } from '@/core/logging/audit.service';
+
+export interface ApiResponse<T> {
+  data: T;
+  status: number;
+  headers: Headers;
+}
+
+export interface ApiError {
+  message: string;
+  code: string;
+  status: number;
+  correlationId: string;
+}
+
+@injectable()
+export class ApiClient {
+  private baseUrl: string;
+  private correlationIdCounter = 0;
+
+  constructor(
+    private logger: LoggerService,
+    private audit: AuditService
+  ) {
+    this.baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
+  }
+
+  private generateCorrelationId(): string {
+    return `${Date.now()}-${++this.correlationIdCounter}`;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<ApiResponse<T>> {
+    const correlationId = this.generateCorrelationId();
+    const url = `${this.baseUrl}${endpoint}`;
+
+    // Add default headers
+    const headers = new Headers(options.headers);
+    headers.set('Content-Type', 'application/json');
+    headers.set('X-Correlation-ID', correlationId);
+
+    // Log request (no PHI in logs!)
+    this.logger.info('API Request', {
+      method: options.method || 'GET',
+      endpoint,
+      correlationId,
+    });
+
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
+
+      const data = await response.json();
+
+      // Audit trail
+      this.audit.logApiCall({
+        endpoint,
+        method: options.method || 'GET',
+        status: response.status,
+        correlationId,
+        timestamp: new Date().toISOString(),
+      });
+
+      if (!response.ok) {
+        throw new ApiError(
+          data.message || 'Request failed',
+          data.code || 'UNKNOWN_ERROR',
+          response.status,
+          correlationId
+        );
+      }
+
+      return {
+        data,
+        status: response.status,
+        headers: response.headers,
+      };
+    } catch (error) {
+      this.logger.error('API Request Failed', {
+        endpoint,
+        correlationId,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+      throw error;
+    }
+  }
+
+  async get<T>(endpoint: string): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'GET' });
+  }
+
+  async post<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async put<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'DELETE' });
+  }
+}
+Checklist:
+
+ ❌ All API calls through centralized client
+ ❌ No raw fetch in components
+ ❌ Correlation IDs on all requests
+ ❌ All API calls logged (without PHI)
+ ❌ Error handling standardized
+
+
+3.3 Logging Service
+File: src/core/logging/logger.service.ts
+typescriptimport { injectable } from 'tsyringe';
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export interface LogEntry {
+  level: LogLevel;
+  message: string;
+  context?: Record<string, unknown>;
+  timestamp: string;
+  correlationId?: string;
+}
+
+@injectable()
+export class LoggerService {
+  private sanitize(data: unknown): unknown {
+    // Remove PHI before logging
+    const phi_patterns = [
+      /ssn|social.*security/i,
+      /date.*birth|dob/i,
+      /medical.*record|mrn/i,
+      /phone|email/i,
+    ];
+
+    if (typeof data === 'string') {
+      // Check if string contains PHI patterns
+      for (const pattern of phi_patterns) {
+        if (pattern.test(data)) {
+          return '[REDACTED-PHI]';
+        }
+      }
+      return data;
+    }
+
+    if (typeof data === 'object' && data !== null) {
+      const sanitized: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(data)) {
+        // Check if key suggests PHI
+        const containsPHI = phi_patterns.some((pattern) =>
+          pattern.test(key)
+        );
+        sanitized[key] = containsPHI
+          ? '[REDACTED-PHI]'
+          : this.sanitize(value);
+      }
+      return sanitized;
+    }
+
+    return data;
+  }
+
+  private log(level: LogLevel, message: string, context?: Record<string, unknown>): void {
+    const entry: LogEntry = {
+      level,
+      message,
+      context: context ? (this.sanitize(context) as Record<string, unknown>) : undefined,
+      timestamp: new Date().toISOString(),
+    };
+
+    // In production, send to logging service (Sentry, DataDog, etc.)
+    if (process.env.NODE_ENV === 'production') {
+      // Send to external logging service
+      this.sendToLoggingService(entry);
+    } else {
+      console[level](message, entry.context);
+    }
+  }
+
+  private sendToLoggingService(entry: LogEntry): void {
+    // Implement external logging (Sentry, etc.)
+  }
+
+  debug(message: string, context?: Record<string, unknown>): void {
+    this.log('debug', message, context);
+  }
+
+  info(message: string, context?: Record<string, unknown>): void {
+    this.log('info', message, context);
+  }
+
+  warn(message: string, context?: Record<string, unknown>): void {
+    this.log('warn', message, context);
+  }
+
+  error(message: string, context?: Record<string, unknown>): void {
+    this.log('error', message, context);
+  }
+}
+Checklist:
+
+ ❌ All logging through LoggerService
+ ❌ PHI automatically redacted from logs
+ ❌ Correlation IDs in all log entries
+ ❌ No console.log in production code
+ 📋 Logs sent to external service in production
+
+
+3.4 Audit Service
+File: src/core/logging/audit.service.ts
+typescriptimport { injectable } from 'tsyringe';
+
+export interface AuditEvent {
+  eventType: string;
+  userId?: string;
+  action: string;
+  resourceType: string;
+  resourceId?: string;
+  beforeState?: Record<string, unknown>;
+  afterState?: Record<string, unknown>;
+  ipAddress?: string;
+  userAgent?: string;
+  timestamp: string;
+  correlationId: string;
+}
+
+@injectable()
+export class AuditService {
+  private events: AuditEvent[] = []; // In production: send to immutable storage
+
+  async logEvent(event: Omit<AuditEvent, 'timestamp'>): Promise<void> {
+    const auditEvent: AuditEvent = {
+      ...event,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Store in immutable audit log (blockchain, WORM storage, etc.)
+    this.events.push(auditEvent);
+
+    // In production: send to audit storage service
+    if (process.env.NODE_ENV === 'production') {
+      await this.sendToAuditStorage(auditEvent);
+    }
+  }
+
+  async logApiCall(data: {
+    endpoint: string;
+    method: string;
+    status: number;
+    correlationId: string;
+    timestamp: string;
+  }): Promise<void> {
+    await this.logEvent({
+      eventType: 'API_CALL',
+      action: `${data.method} ${data.endpoint}`,
+      resourceType: 'API',
+      correlationId: data.correlationId,
+    });
+  }
+
+  async logUserAction(data: {
+    userId: string;
+    action: string;
+    resourceType: string;
+    resourceId?: string;
+    beforeState?: Record<string, unknown>;
+    afterState?: Record<string, unknown>;
+    correlationId: string;
+  }): Promise<void> {
+    await this.logEvent({
+      eventType: 'USER_ACTION',
+      ...data,
+    });
+  }
+
+  private async sendToAuditStorage(event: AuditEvent): Promise<void> {
+    // Implement immutable audit storage
+    // Options: AWS S3 with object lock, blockchain, dedicated audit service
+  }
+}
+Checklist:
+
+ ❌ All user actions audited
+ ❌ Before/after state captured for data changes
+ ❌ Audit logs immutable (append-only)
+ ❌ Correlation IDs link actions to API calls
+ 📋 Audit logs stored in compliant storage
+
+
+Phase 4: State Management (❌ Enforced)
+4.1 XState for Workflows
+Installation:
+bashnpm install xstate @xstate/react
+File: src/features/clinical-notes/machines/note-editing.machine.ts
+typescriptimport { createMachine, assign } from 'xstate';
+import { AuditService } from '@/core/logging/audit.service';
+
+export interface NoteContext {
+  noteId: string;
+  content: string;
+  aiSuggestions: string[];
+  errors: string[];
+  userId: string;
+}
+
+export type NoteEvent =
+  | { type: 'START_EDITING'; noteId: string; userId: string }
+  | { type: 'UPDATE_CONTENT'; content: string }
+  | { type: 'REQUEST_AI_SUGGESTIONS' }
+  | { type: 'AI_SUGGESTIONS_RECEIVED'; suggestions: string[] }
+  | { type: 'AI_ERROR'; error: string }
+  | { type: 'SUBMIT_FOR_REVIEW' }
+  | { type: 'APPROVE' }
+  | { type: 'REJECT'; reason: string }
+  | { type: 'SIGN' };
+
+export const noteEditingMachine = createMachine<NoteContext, NoteEvent>({
+  id: 'noteEditing',
+  initial: 'idle',
+  context: {
+    noteId: '',
+    content: '',
+    aiSuggestions: [],
+    errors: [],
+    userId: '',
+  },
+  states: {
+    idle: {
+      on: {
+        START_EDITING: {
+          target: 'editing',
+          actions: assign({
+            noteId: (_, event) => event.noteId,
+            userId: (_, event) => event.userId,
+          }),
+        },
+      },
+    },
+    editing: {
+      on: {
+        UPDATE_CONTENT: {
+          actions: assign({
+            content: (_, event) => event.content,
+          }),
+        },
+        REQUEST_AI_SUGGESTIONS: 'requestingAI',
+        SUBMIT_FOR_REVIEW: {
+          target: 'pendingReview',
+          actions: async (context) => {
+            // Log state transition in audit trail
+            const auditService = new AuditService();
+            await auditService.logUserAction({
+              userId: context.userId,
+              action: 'SUBMIT_NOTE_FOR_REVIEW',
+              resourceType: 'clinical_note',
+              resourceId: context.noteId,
+              correlationId: `note-${context.noteId}-${Date.now()}`,
+              beforeState: { status: 'editing' },
+              afterState: { status: 'pending_review' },
+            });
+          },
+        },
+      },
+    },
+    requestingAI: {
+      invoke: {
+        src: 'fetchAISuggestions',
+        onDone: {
+          target: 'editing',
+          actions: assign({
+            aiSuggestions: (_, event) => event.data,
+          }),
+        },
+        onError: {
+          target: 'editing',
+          actions: assign({
+            errors: (context, event) => [
+              ...context.errors,
+              event.data.message,
+            ],
+          }),
+        },
+      },
+    },
+    pendingReview: {
+      on: {
+        APPROVE: 'approved',
+        REJECT: {
+          target: 'editing',
+          actions: assign({
+            errors: (context, event) => [
+              ...context.errors,
+              event.reason,
+            ],
+          }),
+        },
+      },
+    },
+    approved: {
+      on: {
+        SIGN: 'signed',
+      },
+    },
+    signed: {
+      type: 'final',
+    },
+  },
+});
+Checklist:
+
+ ❌ All clinical workflows use XState
+ ❌ State transitions logged in audit trail
+ ❌ No boolean state soup (e.g., isEditing && !isSubmitting)
+ ❌ Every transition is explicit
+ 📋 State machines documented with diagrams
+
+
+4.2 Zustand for UI State
+Installation:
+bashnpm install zustand immer
+File: src/shared/stores/ui.store.ts
+typescriptimport { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
+
+interface UIState {
+  sidebarOpen: boolean;
+  theme: 'light' | 'dark';
+  notifications: Array<{
+    id: string;
+    message: string;
+    type: 'info' | 'warning' | 'error';
+  }>;
+}
+
+interface UIActions {
+  toggleSidebar: () => void;
+  setTheme: (theme: 'light' | 'dark') => void;
+  addNotification: (notification: Omit<UIState['notifications'][0], 'id'>) => void;
+  removeNotification: (id: string) => void;
+}
+
+export const useUIStore = create<UIState & UIActions>()(
+  devtools(
+    immer((set) => ({
+      // State
+      sidebarOpen: true,
+      theme: 'light',
+      notifications: [],
+
+      // Actions
+      toggleSidebar: () =>
+        set((state) => {
+          state.sidebarOpen = !state.sidebarOpen;
+        }),
+
+      setTheme: (theme) =>
+        set((state) => {
+          state.theme = theme;
+        }),
+
+      addNotification: (notification) =>
+        set((state) => {
+          state.notifications.push({
+            ...notification,
+            id: `notif-${Date.now()}`,
+          });
+        }),
+
+      removeNotification: (id) =>
+        set((state) => {
+          state.notifications = state.notifications.filter(
+            (n) => n.id !== id
+          );
+        }),
+    }))
+  )
+);
+Checklist:
+
+ ❌ Zustand only for UI state (not business logic)
+ ❌ No PHI in Zustand stores
+ ❌ Immer middleware for immutability
+ ❌ DevTools enabled in development
+ 📋 State documented and typed
+
+
+Phase 5: Forms & Validation (❌ Enforced)
+5.1 Zod Schemas
+Installation:
+bashnpm install zod react-hook-form @hookform/resolvers
+File: src/features/patients/schemas/patient.schema.ts
+typescriptimport { z } from 'zod';
+
+// Shared schema (used by both frontend and backend)
+export const PatientSchema = z.object({
+  firstName: z
+    .string()
+    .min(1, 'First name is required')
+    .max(50, 'First name must be less than 50 characters'),
+  lastName: z
+    .string()
+    .min(1, 'Last name is required')
+    .max(50, 'Last name must be less than 50 characters'),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format')
+    .refine((date) => {
+      const parsed = new Date(date);
+      return parsed < new Date() && parsed > new Date('1900-01-01');
+    }, 'Invalid date of birth'),
+  mrn: z
+    .string()
+    .regex(/^MRN-\d{8}$/, 'MRN must be in format MRN-12345678'),
+  email: z
+    .string()
+    .email('Invalid email address')
+    .optional()
+    .or(z.literal('')),
+  phone: z
+    .string()
+    .regex(/^\+?[1-9]\d{1,14}$/, 'Invalid phone number')
+    .optional()
+    .or(z.literal('')),
+});
+
+export type PatientFormData = z.infer<typeof PatientSchema>;
+
+// Export for backend validation
+export const validatePatient = (data: unknown): PatientFormData => {
+  return PatientSchema.parse(data);
+};
+Checklist:
+
+ ❌ All forms have Zod schemas
+ ❌ Same schema used frontend + backend
+ ❌ No custom validators (use Zod)
+ ❌ Validation errors are user-friendly
+ 📋 PHI fields clearly marked in schema
+
+
+5.2 React Hook Form Setup
+File: src/features/patients/components/PatientForm.tsx
+typescript'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { PatientSchema, type PatientFormData } from '../schemas/patient.schema';
+import { AuditService } from '@/core/logging/audit.service';
+import { inject } from '@/core/di/container';
+
+interface PatientFormProps {
+  initialData?: Partial<PatientFormData>;
+  onSubmit: (data: PatientFormData) => Promise<void>;
+}
+
+export function PatientForm({ initialData, onSubmit }: PatientFormProps): JSX.Element {
+  const auditService = inject<AuditService>(AuditService);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<PatientFormData>({
+    resolver: zodResolver(PatientSchema),
+    defaultValues: initialData,
+  });
+
+  const onSubmitWithAudit = async (data: PatientFormData): Promise<void> => {
+    // Snapshot data before submission
+    const snapshot = { ...data };
+
+    try {
+      await onSubmit(data);
+
+      // Log successful submission
+      await auditService.logUserAction({
+        userId: 'current-user-id', // Get from auth context
+        action: 'SUBMIT_PATIENT_FORM',
+        resourceType: 'patient',
+        correlationId: `patient-form-${Date.now()}`,
+        afterState: { submitted: true },
+      });
+    } catch (error) {
+      // Log error
+      await auditService.logUserAction({
+        userId: 'current-user-id',
+        action: 'SUBMIT_PATIENT_FORM_ERROR',
+        resourceType: 'patient',
+        correlationId: `patient-form-${Date.now()}`,
+        afterState: { error: error instanceof Error ? error.message : 'Unknown error' },
+      });
+      throw error;
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmitWithAudit)} className="space-y-4">
+      <div>
+        <label htmlFor="firstName" className="block text-sm font-medium">
+          First Name <span className="text-red-500">*</span>
+        </label>
+        <input
+          {...register('firstName')}
+          id="firstName"
+          type="text"
+          className="mt-1 block w-full rounded border p-2"
+          aria-invalid={!!errors.firstName}
+          aria-describedby={errors.firstName ? 'firstName-error' : undefined}
+        />
+        {errors.firstName && (
+          <p id="firstName-error" className="mt-1 text-sm text-red-600">
+            {errors.firstName.message}
+          </p>
+        )}
+      </div>
+
+      {/* Other fields... */}
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+      >
+        {isSubmitting ? 'Submitting...' : 'Submit'}
+      </button>
+    </form>
+  );
+}
+Checklist:
+
+ ❌ All forms use React Hook Form + Zod
+ ❌ Form data snapshotted before submission
+ ❌ Submissions logged in audit trail
+ ❌ Clear error messages
+ ❌ Accessibility attributes on all inputs
+ ❌ Loading states for async submissions
+
+
+Phase 6: Security & Auth (❌ Critical)
+6.1 Next.js Middleware
+File: src/middleware.ts
+typescriptimport { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(request: NextRequest): NextResponse {
+  const response = NextResponse.next();
+
+  // Security Headers
+  response.headers.set('X-DNS-Prefetch-Control', 'on');
+  response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+  // Content Security Policy
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const cspHeader = `
+    default-src 'self';
+    script-src 'self' 'nonce-${nonce}' 'strict-dynamic';
+    style-src 'self' 'nonce-${nonce}';
+    img-src 'self' blob: data:;
+    font-src 'self';
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+    frame-ancestors 'none';
+    upgrade-insecure-requests;
+  `
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  response.headers.set('Content-Security-Policy', cspHeader);
+
+  // Add correlation ID
+  const correlationId = request.headers.get('X-Correlation-ID') || crypto.randomUUID();
+  response.headers.set('X-Correlation-ID', correlationId);
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+  ],
+};
+Checklist:
+
+ ❌ CSP enabled with nonce
+ ❌ HSTS with preload
+ ❌ X-Frame-Options: DENY
+ ❌ X-Content-Type-Options: nosniff
+ ❌ Permissions-Policy restrictive
+ ❌ Correlation IDs on all requests
+
+
+6.2 Next.js Configuration
+File: next.config.js
+javascript/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  swcMinify: true,
+  
+  // Security headers (backup to middleware)
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-DNS-Prefetch-Control',
+            value: 'on'
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload'
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY'
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin'
+          }
+        ]
+      }
+    ];
+  },
+
+  // Environment variables validation
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  },
+
+  // Disable X-Powered-By header
+  poweredByHeader: false,
+
+  // Image optimization
+  images: {
+    domains: [], // Whitelist only trusted domains
+    remotePatterns: [],
+  },
+
+  // Experimental features
+  experimental: {
+    serverActions: true,
+    instrumentationHook: true,
+  },
+};
+
+module.exports = nextConfig;
+Checklist:
+
+ ❌ reactStrictMode: true
+ ❌ poweredByHeader: false
+ ❌ Image domains whitelisted
+ ❌ Security headers configured
+ 📋 Environment variables validated
+
+
+6.3 Authentication Setup (NextAuth)
+Installation:
+bashnpm install next-auth @auth/core
+File: src/app/api/auth/[...nextauth]/route.ts
+typescriptimport NextAuth from 'next-auth';
+import type { NextAuthOptions } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import { AuditService } from '@/core/logging/audit.service';
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    CredentialsProvider({
+      name: 'Credentials',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' }
+      },
+      async authorize(credentials) {
+        // Implement your authentication logic
+        // NEVER store passwords in frontend
+        const user = await verifyCredentials(credentials);
+        
+        if (user) {
+          // Log successful login
+          const auditService = new AuditService();
+          await auditService.logUserAction({
+            userId: user.id,
+            action: 'LOGIN_SUCCESS',
+            resourceType: 'auth',
+            correlationId: `auth-${Date.now()}`,
+          });
+          return user;
+        }
+        
+        return null;
+      }
+    })
+  ],
+  
+  session: {
+    strategy: 'jwt',
+    maxAge: 15 * 60, // 15 minutes
+  },
+  
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token) {
+        session.user.id = token.id;
+        session.user.role = token.role;
+      }
+      return session;
+    }
+  },
+  
+  pages: {
+    signIn: '/auth/login',
+    signOut: '/auth/logout',
+    error: '/auth/error',
+  },
+};
+
+const handler = NextAuth(authOptions);
+export { handler as GET, handler as POST };
+Checklist:
+
+ ❌ JWT tokens with short expiry (15 mins)
+ ❌ Automatic logout on idle
+ ❌ Login/logout events audited
+ ❌ Role-based access control
+ ❌ Session invalidation on security events
+ 📋 MFA ready (plan for future)
+
+
+6.4 RBAC Implementation
+File: src/core/auth/rbac.service.ts
+typescriptimport { injectable } from 'tsyringe';
+
+export enum Role {
+  ADMIN = 'admin',
+  CLINICIAN = 'clinician',
+  NURSE = 'nurse',
+  BILLING = 'billing',
+  READONLY = 'readonly',
+}
+
+export enum Permission {
+  READ_PATIENT = 'read:patient',
+  WRITE_PATIENT = 'write:patient',
+  DELETE_PATIENT = 'delete:patient',
+  READ_CLINICAL_NOTE = 'read:clinical_note',
+  WRITE_CLINICAL_NOTE = 'write:clinical_note',
+  SIGN_CLINICAL_NOTE = 'sign:clinical_note',
+  USE_AI_CODING = 'use:ai_coding',
+  VIEW_AUDIT_LOG = 'view:audit_log',
+}
+
+const RolePermissions: Record<Role, Permission[]> = {
+  [Role.ADMIN]: Object.values(Permission),
+  [Role.CLINICIAN]: [
+    Permission.READ_PATIENT,
+    Permission.WRITE_PATIENT,
+    Permission.READ_CLINICAL_NOTE,
+    Permission.WRITE_CLINICAL_NOTE,
+    Permission.SIGN_CLINICAL_NOTE,
+    Permission.USE_AI_CODING,
+  ],
+  [Role.NURSE]: [
+    Permission.READ_PATIENT,
+    Permission.READ_CLINICAL_NOTE,
+    Permission.WRITE_CLINICAL_NOTE,
+  ],
+  [Role.BILLING]: [
+    Permission.READ_PATIENT,
+    Permission.READ_CLINICAL_NOTE,
+  ],
+  [Role.READONLY]: [
+    Permission.READ_PATIENT,
+    Permission.READ_CLINICAL_NOTE,
+  ],
+};
+
+@injectable()
+export class RBACService {
+  hasPermission(role: Role, permission: Permission): boolean {
+    return RolePermissions[role].includes(permission);
+  }
+
+  hasAnyPermission(role: Role, permissions: Permission[]): boolean {
+    return permissions.some((p) => this.hasPermission(role, p));
+  }
+
+  hasAllPermissions(role: Role, permissions: Permission[]): boolean {
+    return permissions.every((p) => this.hasPermission(role, p));
+  }
+
+  canAccessResource(
+    role: Role,
+    resourceType: string,
+    action: 'read' | 'write' | 'delete'
+  ): boolean {
+    const permission = `${action}:${resourceType}` as Permission;
+    return this.hasPermission(role, permission);
+  }
+}
+File: src/shared/components/ProtectedRoute.tsx
+typescript'use client';
+
+import { useSession } from 'next-auth/react';
+import { redirect } from 'next/navigation';
+import { Role, Permission, RBACService } from '@/core/auth/rbac.service';
+
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  requiredPermissions?: Permission[];
+  requiredRoles?: Role[];
+  fallback?: React.ReactNode;
+}
+
+export function ProtectedRoute({
+  children,
+  requiredPermissions = [],
+  requiredRoles = [],
+  fallback = <div>Access Denied</div>,
+}: ProtectedRouteProps): JSX.Element {
+  const { data: session, status } = useSession();
+
+  if (status === 'loading') {
+    return <div>Loading...</div>;
+  }
+
+  if (status === 'unauthenticated') {
+    redirect('/auth/login');
+  }
+
+  const userRole = session?.user?.role as Role;
+  const rbacService = new RBACService();
+
+  // Check roles
+  if (requiredRoles.length > 0 && !requiredRoles.includes(userRole)) {
+    return <>{fallback}</>;
+  }
+
+  // Check permissions
+  if (requiredPermissions.length > 0) {
+    const hasPermission = rbacService.hasAllPermissions(
+      userRole,
+      requiredPermissions
+    );
+    if (!hasPermission) {
+      return <>{fallback}</>;
+    }
+  }
+
+  return <>{children}</>;
+}
+Checklist:
+
+ ❌ RBAC enforced on all routes
+ ❌ Permissions checked on frontend (UX only)
+ ❌ Permissions enforced on backend (security)
+ ❌ Role changes audited
+ 📋 Permission matrix documented
+
+
+Phase 7: Testing Setup (❌ Critical)
+7.1 Vitest Configuration
+Installation:
+bashnpm install -D vitest @vitejs/plugin-react @testing-library/react @testing-library/jest-dom @testing-library/user-event
+File: vitest.config.ts
+typescriptimport { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      exclude: [
+        'node_modules/',
+        'tests/',
+        '**/*.config.*',
+        '**/*.d.ts',
+        '**/types/**',
+      ],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 80,
+        statements: 80,
+      },
+    },
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+});
+File: tests/setup.ts
+typescriptimport '@testing-library/jest-dom';
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+
+// Cleanup after each test
+afterEach(() => {
+  cleanup();
+});
+Checklist:
+
+ ❌ 80% code coverage minimum
+ ❌ Tests run on pre-commit
+ ❌ Coverage threshold enforced
+ 📋 All critical paths tested
+
+
+7.2 Example Unit Test
+File: src/features/patients/schemas/__tests__/patient.schema.test.ts
+typescriptimport { describe, it, expect } from 'vitest';
+import { PatientSchema } from '../patient.schema';
+
+describe('PatientSchema', () => {
+  it('should validate valid patient data', () => {
+    const validData = {
+      firstName: 'John',
+      lastName: 'Doe',
+      dateOfBirth: '1990-01-01',
+      mrn: 'MRN-12345678',
+      email: 'john@example.com',
+      phone: '+12025551234',
+    };
+
+    const result = PatientSchema.safeParse(validData);
+    expect(result.success).toBe(true);
+  });
+
+  it('should reject invalid MRN format', () => {
+    const invalidData = {
+      firstName: 'John',
+      lastName: 'Doe',
+      dateOfBirth: '1990-01-01',
+      mrn: 'INVALID',
+      email: 'john@example.com',
+    };
+
+    const result = PatientSchema.safeParse(invalidData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].message).toContain('MRN must be in format');
+    }
+  });
+
+  it('should reject future date of birth', () => {
+    const futureDate = new Date();
+    futureDate.setFullYear(futureDate.getFullYear() + 1);
+    const futureDateString = futureDate.toISOString().split('T')[0];
+
+    const invalidData = {
+      firstName: 'John',
+      lastName: 'Doe',
+      dateOfBirth: futureDateString,
+      mrn: 'MRN-12345678',
+    };
+
+    const result = PatientSchema.safeParse(invalidData);
+    expect(result.success).toBe(false);
+  });
+});
+Checklist:
+
+ ❌ All validators tested
+ ❌ Happy path and error cases tested
+ ❌ Edge cases covered
+ 📋 Tests document expected behavior
+
+
+7.3 Playwright E2E Configuration
+Installation:
+bashnpm install -D @playwright/test
+npx playwright install
+File: playwright.config.ts
+typescriptimport { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: 'html',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
+  ],
+
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+  },
+});
+Example E2E Test:
+File: tests/e2e/patient-creation.spec.ts
+typescriptimport { test, expect } from '@playwright/test';
+
+test.describe('Patient Creation Flow', () => {
+  test('should create new patient with valid data', async ({ page }) => {
+    // Navigate to login
+    await page.goto('/auth/login');
+    
+    // Login
+    await page.fill('input[name="email"]', 'clinician@test.com');
+    await page.fill('input[name="password"]', 'Test123!');
+    await page.click('button[type="submit"]');
+    
+    // Wait for dashboard
+    await expect(page).toHaveURL('/dashboard');
+    
+    // Navigate to patient creation
+    await page.click('text=New Patient');
+    
+    // Fill form
+    await page.fill('input[name="firstName"]', 'Jane');
+    await page.fill('input[name="lastName"]', 'Smith');
+    await page.fill('input[name="dateOfBirth"]', '1985-05-15');
+    await page.fill('input[name="mrn"]', 'MRN-87654321');
+    await page.fill('input[name="email"]', 'jane@example.com');
+    
+    // Submit
+    await page.click('button[type="submit"]');
+    
+    // Verify success
+    await expect(page.locator('text=Patient created successfully')).toBeVisible();
+    
+    // Verify audit trail (check network request)
+    const auditRequests = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/audit')) {
+        auditRequests.push(request);
+      }
+    });
+    
+    expect(auditRequests.length).toBeGreaterThan(0);
+  });
+
+  test('should show validation errors for invalid data', async ({ page }) => {
+    await page.goto('/patients/new');
+    
+    // Submit empty form
+    await page.click('button[type="submit"]');
+    
+    // Verify error messages
+    await expect(page.locator('text=First name is required')).toBeVisible();
+    await expect(page.locator('text=Last name is required')).toBeVisible();
+  });
+
+  test('should enforce RBAC - billing cannot create patients', async ({ page }) => {
+    // Login as billing user
+    await page.goto('/auth/login');
+    await page.fill('input[name="email"]', 'billing@test.com');
+    await page.fill('input[name="password"]', 'Test123!');
+    await page.click('button[type="submit"]');
+    
+    // Try to access patient creation
+    await page.goto('/patients/new');
+    
+    // Should be redirected or see access denied
+    await expect(page.locator('text=Access Denied')).toBeVisible();
+  });
+});
+Checklist:
+
+ ❌ All critical flows have E2E tests
+ ❌ RBAC tested end-to-end
+ ❌ Audit trail verified in tests
+ ❌ Screenshots captured on failure
+ 📋 Test artifacts stored for audits
+
+
+Phase 8: CI/CD Pipeline (🔄 Automated)
+8.1 GitHub Actions Workflow
+File: .github/workflows/ci.yml
+yamlname: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Type check
+        run: npm run type-check
+      
+      - name: Lint
+        run: npm run lint -- --max-warnings 0
+      
+      - name: Format check
+        run: npm run format:check
+      
+      - name: Unit tests
+        run: npm run test:coverage
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage/coverage-final.json
+      
+      - name: Architecture tests
+        run: npm run test:architecture
+      
+      - name: Build
+        run: npm run build
+        env:
+          NODE_ENV: production
+      
+      - name: E2E tests
+        run: npm run test:e2e
+      
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+File: .github/workflows/security-scan.yml
+yamlname: Security Scan
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # Weekly on Monday
+  push:
+    branches: [main]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Security audit
+        run: npm audit --audit-level=moderate
+      
+      - name: License check
+        run: npx license-checker --onlyAllow 'MIT;Apache-2.0;BSD-3-Clause;ISC'
+      
+      - name: Snyk security scan
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=high
+      
+      - name: Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+Checklist:
+
+ 🔄 CI runs on every PR
+ ❌ Build fails on lint/type errors
+ ❌ Coverage threshold enforced
+ 🔄 Security scans weekly
+ 🔄 Dependency audits automated
+ 📋 Test reports archived
+
+
+Phase 9: Documentation Requirements (📋 Manual)
+9.1 Architecture Decision Records
+File: docs/adr/template.md
+markdown# ADR-XXXX: [Title]
+
+## Status
+[Proposed | Accepted | Deprecated | Superseded]
+
+## Context
+[What is the issue or decision we're addressing?]
+
+## Decision
+[What did we decide? Be specific.]
+
+## Consequences
+### Positive
+- [Benefit 1]
+- [Benefit 2]
+
+### Negative
+- [Cost 1]
+- [Risk 1]
+
+### Neutral
+- [Trade-off 1]
+
+## Alternatives Considered
+1. [Alternative 1] - [Why rejected]
+2. [Alternative 2] - [Why rejected]
+
+## Implementation Notes
+[How will this be implemented?]
+
+## Compliance Impact
+[How does this affect HIPAA/GDPR/FDA compliance?]
+
+## Related ADRs
+- [ADR-XXXX]
+Example ADR:
+File: docs/adr/0001-use-nextjs-app-router.md
+markdown# ADR-0001: Use Next.js App Router
+
+## Status
+Accepted
+
+## Context
+We need to choose a framework for our healthcare AI application that:
+1. Supports Server Components (for PHI isolation)
+2. Has built-in streaming SSR (for GenAI UX)
+3. Has strong TypeScript support
+4. Can scale to 100k users
+
+## Decision
+Use Next.js 14+ with App Router.
+
+## Consequences
+### Positive
+- Server Components keep PHI server-side by default
+- Streaming SSR enables real-time AI responses
+- Excellent TypeScript support
+- Strong ecosystem for AI integrations
+- Edge runtime for low-latency auth checks
+
+### Negative
+- Requires discipline to maintain architecture
+- Learning curve for team on Server Components
+- Must implement our own DI (unlike Angular)
+
+### Neutral
+- Larger ecosystem means more dependency management
+- More flexibility = more decisions to make
+
+## Alternatives Considered
+1. Angular - Rejected: No Server Components, poor streaming support
+2. Vue/Nuxt - Rejected: Smaller healthcare ecosystem
+3. SvelteKit - Rejected: Less mature, smaller talent pool
+
+## Implementation Notes
+- Use `'use client'` sparingly
+- Server Components by default
+- Document why each Client Component is needed
+
+## Compliance Impact
+- POSITIVE: Smaller attack surface (Server Components)
+- POSITIVE: Better audit trail (edge middleware)
+- NEUTRAL: Must implement our own security patterns
+
+## Related ADRs
+- ADR-0002: Use XState for workflows
+- ADR-0003: Use tsyringe for DI
+Checklist:
+
+ 📋 ADR for every major decision
+ 📋 ADRs reviewed in PR process
+ 📋 ADR index maintained
+ 📋 Compliance impact documented
+
+
+9.2 Compliance Mapping
+File: docs/compliance/hipaa-mapping.md
+markdown# HIPAA Compliance Mapping
+
+## Security Rule Requirements
+
+### § 164.308(a)(1)(i) - Security Management Process
+
+**Requirement:** Implement policies and procedures to prevent, detect, contain, and correct security violations.
+
+**Implementation:**
+- **Architecture:** Feature-based boundaries prevent cross-contamination
+- **Code:** ESLint rules block localStorage usage (§ 164.308(a)(1)(ii)(A))
+- **Audit:** AuditService logs all PHI access (§ 164.308(a)(1)(ii)(D))
+- **Testing:** E2E tests verify RBAC enforcement
+- **Evidence:** `src/core/logging/audit.service.ts`
+
+### § 164.308(a)(3)(i) - Workforce Security
+
+**Requirement:** Implement procedures for authorization and supervision.
+
+**Implementation:**
+- **RBAC:** Role-based access control enforced (§ 164.308(a)(3)(ii)(A))
+- **Session:** 15-minute session timeout (§ 164.308(a)(3)(ii)(B))
+- **Audit:** All role changes logged
+- **Evidence:** `src/core/auth/rbac.service.ts`
+
+### § 164.308(a)(4)(i) - Information Access Management
+
+**Requirement:** Implement policies for authorizing access to PHI.
+
+**Implementation:**
+- **Frontend:** ProtectedRoute component checks permissions
+- **Backend:** API middleware enforces permissions
+- **Audit:** Access attempts logged
+- **Evidence:** `src/shared/components/ProtectedRoute.tsx`
+
+### § 164.312(a)(1) - Access Control
+
+**Requirement:** Implement technical policies and procedures for systems that maintain PHI.
+
+**Implementation:**
+- **Unique User ID:** NextAuth provides unique sessions (§ 164.312(a)(2)(i))
+- **Emergency Access:** Admin override with audit trail (§ 164.312(a)(2)(ii))
+- **Automatic Logoff:** 15-minute idle timeout (§ 164.312(a)(2)(iii))
+- **Encryption:** PHI encrypted in transit (TLS) (§ 164.312(a)(2)(iv))
+- **Evidence:** `src/app/api/auth/[...nextauth]/route.ts`
+
+### § 164.312(b) - Audit Controls
+
+**Requirement:** Implement hardware, software, and/or procedural mechanisms that record and examine activity.
+
+**Implementation:**
+- **Immutable Logs:** AuditService with WORM storage
+- **Correlation IDs:** Track requests across services
+- **Who/What/When/Where:** All fields captured
+- **Evidence:** `src/core/logging/audit.service.ts`
+
+### § 164.312(c)(1) - Integrity
+
+**Requirement:** Implement policies and procedures to protect PHI from improper alteration or destruction.
+
+**Implementation:**
+- **State Machines:** XState prevents invalid transitions
+- **Immutable State:** Zustand + Immer for immutability
+- **Version Control:** Git tracks all code changes
+- **Evidence:** `src/features/clinical-notes/machines/note-editing.machine.ts`
+
+### § 164.312(d) - Person or Entity Authentication
+
+**Requirement:** Implement procedures to verify that a person or entity seeking access to PHI is the one claimed.
+
+**Implementation:**
+- **JWT:** Secure token-based authentication
+- **MFA Ready:** Architecture supports MFA addition
+- **Device Fingerprinting:** Planned for Q2 2025
+- **Evidence:** `src/app/api/auth/[...nextauth]/route.ts`
+
+### § 164.312(e)(1) - Transmission Security
+
+**Requirement:** Implement technical security measures to guard against unauthorized access to PHI during transmission.
+
+**Implementation:**
+- **HTTPS Only:** HSTS with preload enabled
+- **CSP:** Content Security Policy blocks insecure content
+- **TLS 1.3:** Modern encryption standards
+- **Evidence:** `src/middleware.ts`
+
+---
+
+## Privacy Rule Requirements
+
+### § 164.502(a) - Uses and Disclosures
+
+**Requirement:** A covered entity may use or disclose PHI only as permitted by this section.
+
+**Implementation:**
+- **Minimum Necessary:** Server Components fetch only required fields
+- **Authorization:** RBAC enforces minimum necessary access
+- **Consent Management:** (Planned for Q3 2025)
+- **Evidence:** Feature-based architecture limits data access
+
+### § 164.524 - Access to PHI
+
+**Requirement:** An individual has the right to inspect and obtain a copy of PHI.
+
+**Implementation:**
+- **Patient Portal:** (Planned for Q2 2025)
+- **Data Export:** API endpoints for patient data export
+- **Audit:** All access logged
+- **Evidence:** `/api/patients/[id]/export` endpoint
+
+---
+
+## Breach Notification Rule
+
+### § 164.404 - Notification to Individuals
+
+**Requirement:** Notice of breach must be provided without unreasonable delay and in no case later than 60 days.
+
+**Implementation:**
+- **Detection:** PHI leak detection in API layer
+- **Notification:** Automated breach notification system (Planned)
+- **Audit:** All breaches logged with timestamps
+- **Evidence:** `scripts/check-phi-boundaries.js`
+
+---
+
+## Evidence Matrix
+
+| HIPAA Section | Requirement | Implementation | Evidence File | Status |
+|---------------|-------------|----------------|---------------|--------|
+| § 164.308(a)(1)(i) | Security Management | ESLint + Audit logs | `audit.service.ts` | ✅ |
+| § 164.308(a)(3)(i) | Workforce Security | RBAC + Sessions | `rbac.service.ts` | ✅ |
+| § 164.308(a)(4)(i) | Access Management | ProtectedRoute | `ProtectedRoute.tsx` | ✅ |
+| § 164.312(a)(1) | Access Control | NextAuth + RBAC | `[...nextauth]/route.ts` | ✅ |
+| § 164.312(b) | Audit Controls | AuditService | `audit.service.ts` | ✅ |
+| § 164.312(c)(1) | Integrity | XState + Immer | `*.machine.ts` | ✅ |
+| § 164.312(d) | Authentication | JWT + NextAuth | `[...nextauth]/route.ts` | ✅ |
+| § 164.312(e)(1) | Transmission Security | HTTPS + CSP | `middleware.ts` | ✅ |
+| § 164.502(a) | Uses/Disclosures | RBAC + Server Components | Architecture | ✅ |
+| § 164.524 | Access to PHI | Export API | `/api/patients/export` | 🚧 |
+| § 164.404 | Breach Notification | Automated alerts | `check-phi-boundaries.js` | 🚧 |
+
+**Legend:** ✅ Complete | 🚧 In Progress | ❌ Not Started
+Checklist:
+
+ 📋 HIPAA controls mapped to code
+ 📋 Evidence files documented
+ 📋 Status tracked
+ 📋 Gaps identified with timeline
+ 📋 Updated quarterly
+
+
+Phase 10: Monitoring & Observability (📋 Production)
+10.1 OpenTelemetry Setup
+Installation:
+bashnpm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http
+File: src/instrumentation.ts
+typescriptexport async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { NodeSDK } = await import('@opentelemetry/sdk-node');
+    const { getNodeAutoInstrumentations } = await import('@opentelemetry/auto-instrumentations-node');
+    const { OTLPTraceExporter } = await import('@opentelemetry/exporter-trace-otlp-http');
+
+    const sdk = new NodeSDK({
+      traceExporter: new OTLPTraceExporter({
+        url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+      }),
+      instrumentations: [getNodeAutoInstrumentations()],
+    });
+
+    sdk.start();
+  }
+}
+Checklist:
+
+ 📋 OpenTelemetry configured
+ 📋 Traces sent to observability platform
+ 📋 Custom spans for critical operations
+ 📋 PHI filtered from traces
+
+
+10.2 Error Tracking (Sentry)
+Installation:
+bashnpm install @sentry/nextjs
+File: sentry.client.config.ts
+typescriptimport * as Sentry from '@sentry/nextjs';
+
+Sentry.init({
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  tracesSampleRate: 1.0,
+  
+  beforeSend(event, hint) {
+    // Remove PHI from error reports
+    if (event.request) {
+      // Sanitize URL params
+      if (event.request.url) {
+        event.request.url = event.request.url.replace(
+          /mrn=[^&]+/g,
+          'mrn=[REDACTED]'
+        );
+      }
+      // Remove PHI headers
+      if (event.request.headers) {
+        delete event.request.headers['Authorization'];
+      }
+    }
+    
+    // Remove PHI from breadcrumbs
+    if (event.breadcrumbs) {
+      event.breadcrumbs = event.breadcrumbs.map((breadcrumb) => {
+        if (breadcrumb.message) {
+          breadcrumb.message = breadcrumb.message.replace(
+            /\b\d{3}-\d{2}-\d{4}\b/g,
+            '[SSN-REDACTED]'
+          );
+        }
+        return breadcrumb;
+      });
+    }
+    
+    return event;
+  },
+});
+Checklist:
+
+ 📋 Sentry configured
+ ❌ PHI filtered from error reports
+ 📋 User context (non-PHI) included
+ 📋 Source maps uploaded
+ 📋 Alerts configured for critical errors
+
+
+Phase 11: Deployment Checklist (📋 Production)
+11.1 Pre-Deployment Validation
+
+ ❌ All tests passing (unit + E2E)
+ ❌ Coverage above 80%
+ ❌ No TypeScript errors
+ ❌ No ESLint warnings
+ ❌ Security audit passed
+ ❌ License compliance verified
+ 📋 Environment variables documented
+ 📋 Database migrations tested
+ 📋 Rollback plan documented
+ 📋 Feature flags configured
+ 📋 Monitoring dashboards set up
+ 📋 Alerts configured
+ 📋 On-call rotation defined
+ 📋 Incident response plan ready
+
+
+11.2 Environment Variables
+File: .env.example
+bash# API Configuration
+NEXT_PUBLIC_API_URL=https://api.example.com
+API_SECRET_KEY=your-secret-key
+
+# Authentication
+NEXTAUTH_URL=https://app.example.com
+NEXTAUTH_SECRET=your-nextauth-secret
+JWT_SECRET=your-jwt-secret
+
+# Database (Backend)
+DATABASE_URL=postgresql://user:password@localhost:5432/healthcare
+
+# Observability
+SENTRY_DSN=https://xxx@sentry.io/xxx
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.example.com
+
+# Feature Flags
+FEATURE_AI_CODING_ENABLED=true
+FEATURE_PATIENT_PORTAL_ENABLED=false
+
+# Compliance
+AUDIT_LOG_RETENTION_DAYS=2555  # 7 years for HIPAA
+
+# DO NOT COMMIT ACTUAL VALUES
+# Copy to .env.local and fill in real values
+Checklist:
+
+ 📋 .env.example documented
+ ❌ No secrets in .env.example
+ ❌ .env.local in .gitignore
+ 📋 Production secrets in secure vault
+ 📋 Environment-specific configs documented
+
+
+Final Validation Checklist
+Core Architecture
+
+ ❌ TypeScript strict mode enabled
+ ❌ Feature-based folder structure
+ ❌ Dependency injection with tsyringe
+ ❌ Centralized API client
+ ❌ XState for workflows
+ ❌ Zustand for UI state only
+
+Code Quality
+
+ ❌ ESLint with zero warnings
+ ❌ Prettier formatting enforced
+ ❌ Pre-commit hooks working
+ ❌ No any types
+ ❌ No localStorage/sessionStorage for PHI
+ ❌ Cross-feature imports blocked
+
+Security
+
+ ❌ CSP with nonce enabled
+ ❌ HSTS with preload
+ ❌ NextAuth configured
+ ❌ RBAC implemented
+ ❌ Session timeout (15 mins)
+ ❌ Security headers enforced
+
+Testing
+
+ ❌ Unit tests (80% coverage)
+ ❌ E2E tests for critical flows
+ ❌ RBAC tested end-to-end
+ ❌ Architecture tests
+ ❌ Tests run in CI
+
+Compliance
+
+ 📋 Audit trail implementation
+ 📋 PHI boundaries enforced
+ 📋 HIPAA controls mapped
+ 📋 ADRs documented
+ 📋 Compliance checklist complete
+
+Documentation
+
+ 📋 README with setup instructions
+ 📋 Architecture diagrams
+ 📋 ADR folder populated
+ 📋 Compliance mapping complete
+ 📋 Onboarding guide written
+
+CI/CD
+
+ 🔄 CI pipeline passing
+ 🔄 Security scans automated
+ 🔄 Dependency audits weekly
+ 🔄 E2E tests in CI
+ 🔄 Build artifacts stored
+
+Monitoring
+
+ 📋 Sentry configured
+ 📋 OpenTelemetry enabled
+ 📋 Logging service integrated
+ 📋 Alerts configured
+ 📋 Dashboards created
+
+
+Ongoing Maintenance Checklist (Weekly/Monthly/Quarterly)
+Weekly
+
+ 🔄 Run security audit: npm audit
+ 🔄 Check dependency updates
+ 🔄 Review failed tests
+ 🔄 Check error rates in Sentry
+ 🔄 Review audit logs
+
+Monthly
+
+ 📋 Update dependencies (patch versions)
+ 📋 Review code quality metrics
+ 📋 Architecture review meeting
+ 📋 Update documentation
+ 📋 Review compliance checklist
+
+Quarterly
+
+ 📋 Major dependency updates
+ 📋 Threat model review
+ 📋 Security audit (external)
+ 📋 Compliance gap analysis
+ 📋 Update ADRs
+ 📋 Team architecture training
+
+
+Success Criteria
+Your Next.js/React application is Angular-level disciplined when:
+✅ Build fails on any type error, lint error, or test failure
+✅ Pre-commit hooks block commits with issues
+✅ Architecture boundaries are enforced automatically
+✅ PHI protection is built into the framework
+✅ Audit trail captures every user action
+✅ RBAC is enforced both frontend and backend
+✅ Documentation is comprehensive and up-to-date
+✅ Tests cover all critical paths with >80% coverage
+✅ Security headers are configured correctly
+✅ Compliance mapping is complete and maintained
+
+What Makes This "Better Than Angular"
+
+Server Components = Smaller attack surface by default
+Streaming SSR = Better AI/GenAI UX
+Edge Runtime = Lower latency, regional compliance
+Ecosystem Velocity = Faster access to AI tools
+TypeScript Flexibility = Runtime validation with Zod
+Enforcement Automation = Pre-commit hooks prevent chaos
+
+The key difference: Angular enforces these things by default. React requires you to enforce them yourself. This checklist ensures you do.

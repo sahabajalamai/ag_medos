@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Running pre-commit checks..."
+
+# Type check
+npm run type-check || {
+  echo "❌ Type check failed. Fix errors before committing."
+  exit 1
+}
+
+# Lint
+npm run lint || {
+  echo "❌ Linting failed. Fix errors before committing."
+  exit 1
+}
+
+# Format check
+npm run format:check || {
+  echo "❌ Code formatting failed. Run 'npm run format' to fix."
+  exit 1
+}
+
+# Unit tests
+npm run test -- --run || {
+  echo "❌ Tests failed. Fix tests before committing."
+  exit 1
+}
+
+echo "✅ All pre-commit checks passed!"
